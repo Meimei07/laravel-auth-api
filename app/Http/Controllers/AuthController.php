@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Carbon\Carbon;
 use Exception;
@@ -13,6 +14,45 @@ use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
+    public function register(RegisterRequest $request)
+    {
+        DB::beginTransaction();
+        try {
+            $params = $request->validated();
+
+            $user = User::create([
+                'name'      => $params['name'],
+                'email'     => $params['email'],
+                'password'  => bcrypt($params['password']),
+            ]);
+
+            $token = $user->createToken($user->email)->plainTextToken;
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'status'  => 200,
+                'message' => 'User registered',
+                'data'    => [
+                    'access_token'  => $token,
+                    'token_type'    => 'Bearer',
+                ],
+            ], 200);
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error('Register failed', [
+                'message' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'An unexpected error occurred. Please try again.',
+            ], 500);
+        }
+    }
+
     public function login(LoginRequest $request)
     {
         try {
