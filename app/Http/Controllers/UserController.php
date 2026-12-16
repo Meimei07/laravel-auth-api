@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\UpdateUserRequest;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class UserController extends Controller
+{
+    public function update(UpdateUserRequest $request)
+    {
+        $user = auth()->user();
+
+        if(!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated',
+            ]);
+        }
+
+        $params = $request->validated();
+        
+        DB::beginTransaction();
+        try {
+            $user->update($params);
+            
+            DB::commit();
+            return response()->json([
+                'success' => true,
+                'message' => 'User updated success',
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update user',
+                'error_details' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function destroy()
+    {
+        $user = auth()->user();
+
+        if(!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated',
+            ]);
+        }
+
+        $user->tokens()->delete();
+        $user->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'user deleted',
+        ]);
+    }
+}
