@@ -11,6 +11,9 @@ Route::get('/user', function (Request $request) {
 Route::prefix('auth')->controller(AuthController::class)->group(function() {
     Route::post('/register', 'register');
     Route::post('/login', 'login');
+    Route::post('/forget-password', 'forgetPassword');
+    Route::post('/verify-otp', 'verifyOtp');
+    Route::post('/reset-password', 'resetPassword');
     Route::post('/logout', 'logout')->middleware('auth:sanctum');
     Route::get('/me', 'me')->middleware('auth:sanctum');
 });
