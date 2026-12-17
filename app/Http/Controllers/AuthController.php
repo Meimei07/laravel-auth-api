@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Resources\UserResource;
 use App\Mail\ForgotPasswordEmail;
 use App\Mail\SendOtpMail;
 use App\Models\Otp;
@@ -143,7 +144,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success'   => true,
-            'data'      => $user,
+            'data'      => new UserResource($user),
         ]);
     }
 

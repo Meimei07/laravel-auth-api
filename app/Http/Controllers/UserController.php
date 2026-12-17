@@ -9,6 +9,57 @@ use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
+    public function addFavouriteMovie(Request $request)
+    {
+        $user = auth()->user();
+
+        if(!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated',
+            ]);
+        }
+
+        $params = $request->validate([
+            'movie_id' => 'required|integer',
+        ]);
+        
+        DB::beginTransaction();
+        try {
+            $favourites  = $user->favourite_movie_ids ?? [];
+
+            // if movie_id already exists in $favourites, means remove it from favourite
+            // else add movie_id to favourite
+            if(in_array($params['movie_id'], $favourites)) {
+                $isFavourite = false;
+                $favourites  = array_diff($favourites, [$params['movie_id']]);
+            }
+            else {
+                $isFavourite  = true;
+                $favourites[] = $params['movie_id'];
+            }
+
+            $user->favourite_movie_ids = $favourites;
+            $user->save();
+            
+            DB::commit();
+            return response()->json([
+                'success' => true,
+                'message' => 'Favourite movie added success',
+                'data'    => [
+                    'is_favourite' => $isFavourite,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to add favourite movie',
+                'error_details' => $e->getMessage(),
+            ]);
+        }
+    }
+
     public function update(UpdateUserRequest $request)
     {
         $user = auth()->user();

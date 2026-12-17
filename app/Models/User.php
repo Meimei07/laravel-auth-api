@@ -20,6 +20,7 @@ class User extends Authenticatable
         'email',
         'password',
         'profile',
+        'favourite_movie_ids',
     ];
 
     protected $hidden = [
@@ -37,6 +38,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'favourite_movie_ids' => 'array',
         ];
     }
 }

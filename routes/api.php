@@ -20,6 +20,7 @@ Route::prefix('auth')->controller(AuthController::class)->group(function() {
 });
 
 Route::prefix('users')->controller(UserController::class)->middleware('auth:sanctum')->group(function() {
+    Route::post('/add-favourite-movie', 'addFavouriteMovie');
     Route::put('/', 'update');
     Route::delete('/', 'destroy');
 });
