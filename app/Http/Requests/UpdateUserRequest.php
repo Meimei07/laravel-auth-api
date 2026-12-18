@@ -31,6 +31,7 @@ class UpdateUserRequest extends FormRequest
                 'exists:users,email',
                 Rule::unique('users', 'email')->ignore($this->route('user')),
             ],
+            'password' => 'nullable|string|min:6|confirmed',
         ];
     }
 }

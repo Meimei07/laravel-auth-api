@@ -6,6 +6,8 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -75,7 +77,18 @@ class UserController extends Controller
         
         DB::beginTransaction();
         try {
-            $user->update($params);
+            if($request->filled('password')) {
+                if(Hash::check($params['password'], $user->password)) {
+                    throw ValidationException::withMessages([
+                        'password' => ['New password must differ from the current one.'],
+                    ]);
+                } else {
+                    $user->password = bcrypt($params['password']);
+                }
+            }
+            $user->name  = $params['name'] ?? $user->name;
+            $user->email = $params['email'] ?? $user->email;
+            $user->save();
             
             DB::commit();
             return response()->json([
@@ -84,6 +97,15 @@ class UserController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
+
+            if ($e instanceof ValidationException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to update user',
+                    'errors' => $e->errors(),
+                ], 422);
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update user',
